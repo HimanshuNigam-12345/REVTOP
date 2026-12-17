@@ -5,7 +5,7 @@ services:
     plan: free
     region: ohio
     branch: main
-    buildCommand: npm ci --include=dev && npm ci --prefix client && npx prisma generate && npm run build
+    buildCommand: npm ci --include=dev && npm ci --prefix client --include=dev && npx prisma generate && npm run build
     startCommand: npx prisma migrate deploy && npm start
     healthCheckPath: /api/health
     envVars:
