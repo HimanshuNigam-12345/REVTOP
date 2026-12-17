@@ -1,0 +1,39 @@
+{
+  "name": "revtop-learning-assistant",
+  "version": "1.0.0",
+  "description": "REVTOP – AI-Powered Learning Assistant (React, Node.js, Express, PostgreSQL)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "node --watch server/server.js",
+    "dev:client": "npm --prefix client run dev",
+    "start": "node server/server.js",
+    "build": "npm --prefix client run build",
+    "db:generate": "npx prisma generate",
+    "db:migrate": "npx prisma migrate dev",
+    "db:push": "npx prisma db push",
+    "test:server": "node --test tests/*.test.js",
+    "test:client": "npm --prefix client test",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.js",
+    "test": "npm run test:server && npm run test:client"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.0",
+    "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "pdf-parse": "^2.4.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "prisma": "^6.16.0",
+    "supertest": "^7.0.0"
+  }
+}

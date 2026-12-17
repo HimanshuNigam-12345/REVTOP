@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserProfile {
+  id        Int      @id @default(autoincrement()) @map("user_id")
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  firstName String?  @map("first_name") @db.VarChar(50)
+  lastName  String?  @map("last_name") @db.VarChar(50)
+  joinDate  DateTime @default(now()) @map("join_date")
+
+  generatedQuestions GeneratedQuestion[]
+  questionTemplates  QuestionTemplate[]
+  preference         UserPreference?
+  analytics          UsageAnalytic[]
+
+  @@map("user_profiles")
+}
+
+model GeneratedQuestion {
+  id            Int      @id @default(autoincrement()) @map("question_id")
+  userId        Int?     @map("user_id")
+  questionType  String   @default("mcq") @map("question_type") @db.VarChar(30)
+  difficulty    String   @default("medium") @db.VarChar(20)
+  inputType     String   @default("text") @map("input_type") @db.VarChar(20)
+  sourceTitle   String?  @map("source_title") @db.VarChar(255)
+  concept       String?  @db.VarChar(120)
+  questionText  String   @map("question_text") @db.Text
+  payload       Json?    @db.JsonB
+  generatedDate DateTime @default(now()) @map("generated_date")
+
+  user UserProfile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, questionType])
+  @@index([userId, concept])
+  @@map("generated_questions")
+}
+
+model QuestionTemplate {
+  id             Int      @id @default(autoincrement()) @map("template_id")
+  userId         Int?     @map("user_id")
+  templateName   String   @map("template_name") @db.VarChar(100)
+  templateText   String   @map("template_text") @db.Text
+  customTemplate String?  @map("custom_template") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user UserProfile? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("question_templates")
+}
+
+model UserPreference {
+  userId          Int      @id @map("user_id")
+  theme           String   @default("classic") @db.VarChar(30)
+  language        String   @default("en") @db.VarChar(20)
+  ferrisDivisions Int      @default(2) @map("ferris_divisions")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model UsageAnalytic {
+  id        Int      @id @default(autoincrement()) @map("analytics_id")
+  userId    Int?     @map("user_id")
+  action    String   @db.VarChar(100)
+  metadata  Json?    @db.JsonB
+  timestamp DateTime @default(now())
+
+  user UserProfile? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, timestamp])
+  @@map("usage_analytics")
+}
