@@ -221,3 +221,42 @@ npx prisma generate
 ```
 
 Resolve database connectivity or migration drift before retrying.
+
+## 11. Free Hosted Deployment
+
+The repository includes a Render Blueprint in `render.yaml`. It runs the Express API and built React client as one Node web service, with Neon as the hosted PostgreSQL database.
+
+### Why Render + Neon
+
+- **Render Free web service:** Simple GitHub-connected deployment and automatic HTTPS. Free services spin down after 15 minutes without inbound traffic and can take about a minute to wake up. The free instance also has 512 MB RAM and a monthly workspace allowance of 750 free instance hours. This is suitable for a portfolio/demo, not production uptime.
+- **Neon Free database:** Permanent free tier with no credit card required, 100 CU-hours per project/month, 1 GB storage per project, and scale-to-zero after 5 minutes idle. Check the [current Neon plan limits](https://neon.com/docs/introduction/plans) before deploying.
+- **No paid AI dependency:** The Blueprint sets `AI_PROVIDER=local`, so quiz generation works without spending on an AI API. Configure an AI provider and key in Render if desired.
+
+These are free tiers with limits that providers may change. The Render free web service is not suitable for production workloads; review [Render's free-instance limits](https://render.com/docs/free) before sharing the app widely.
+
+### Deploy
+
+1. Sign up for [Neon](https://console.neon.tech/app/projects) and create a free PostgreSQL project. Pick AWS Ohio (`aws-us-east-2`) to keep it near the Render service.
+2. From the Neon dashboard, copy the **direct/unpooled** connection string for the default database/user. Keep the `sslmode=require` parameter; do not paste it into source files or commit it.
+3. Sign in to [Render](https://dashboard.render.com), select **New → Blueprint**, and connect the `HimanshuNigam-12345/REVTOP` GitHub repository on the `main` branch.
+4. Render reads `render.yaml`. When prompted, provide the `DATABASE_URL` secret from Neon. Keep the generated `JWT_SECRET` value private.
+5. Start the deployment. The build installs dependencies, generates Prisma Client, and builds the Vite app. On service start, `prisma migrate deploy` applies the checked-in migrations before Express starts.
+6. Open the Render service URL and visit `/api/health`. A healthy deployment reports `"status":"ok"` and `"database":"connected"`.
+
+### Configure an AI provider (optional)
+
+The default Blueprint uses the local generator, so deployed generation works without an API key. To use a hosted AI provider, add `AI_PROVIDER` and `AI_API_KEY` as Render environment variables. Keep credentials in Render's environment settings only. Supported providers and options are listed in `.env.example`.
+
+### Limitations and maintenance
+
+- The first request after inactivity may take around a minute while Render wakes the service. Neon may also need to resume its database compute after inactivity.
+- Free Render web services have ephemeral filesystems; REVTOP stores user data in PostgreSQL, not local disk.
+- Monitor Render's included monthly instance hours and bandwidth, and Neon's compute, storage, and data-transfer limits.
+- Free tiers are for demos and hobby usage. Back up important data and move to paid plans for production needs and reliability.
+
+### Troubleshooting deployment
+
+- **Build fails at Prisma:** Check that the Render build log completed `npx prisma generate`; the Blueprint explicitly installs dev dependencies because Prisma CLI is a development dependency.
+- **Migrations or health check fail:** Verify the Render `DATABASE_URL` is the Neon direct/unpooled connection string, includes `sslmode=require`, and points at the database you intend to use.
+- **Requests take a long time initially:** This is expected after a free Render service spins down or Neon suspends idle compute.
+- **Frontend loads but API is unavailable:** Check Render logs and the `/api/health` response before changing CORS settings; the deployed frontend and API are served from the same origin.

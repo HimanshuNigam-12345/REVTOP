@@ -184,6 +184,18 @@ npm start
 
 Express serves the built React app and `/api/*` routes on `http://localhost:5000`.
 
+## Free Deployment (Render + Neon)
+
+The app can run as one Render web service, with Neon providing hosted PostgreSQL:
+
+1. Create a free PostgreSQL project at [Neon](https://console.neon.tech/app/projects), preferably in AWS Ohio (`aws-us-east-2`).
+2. Copy the Neon **direct/unpooled** connection string and keep `sslmode=require` in its query parameters.
+3. In [Render](https://dashboard.render.com), choose **New → Blueprint** and connect this repository's `main` branch.
+4. When prompted, set `DATABASE_URL` to the Neon connection string. Render generates `JWT_SECRET`; the free deploy uses the built-in local question generator unless an AI provider and API key are configured.
+5. Deploy and open the Render service's URL. Check `https://<your-service>.onrender.com/api/health`.
+
+The Blueprint builds the Vite client, applies Prisma migrations on service start, and serves both the app and API from Express. See the [deployment guide](docs/GUIDE.md#11-free-hosted-deployment) for limits and troubleshooting.
+
 ## Testing
 
 ```bash
