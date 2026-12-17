@@ -34,7 +34,8 @@ Common variables:
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | Express port, default `5000` |
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | PostgreSQL application connection; use Neon pooled URL for hosted runtime |
+| `DATABASE_URL_UNPOOLED` | Direct PostgreSQL URL used by Prisma migrations; for local PostgreSQL this can match `DATABASE_URL` |
 | `JWT_SECRET` | JWT signing secret; replace in production |
 | `CLIENT_ORIGIN` | Allowed frontend origin |
 | `AI_PROVIDER` | Provider name or `auto` |
@@ -53,7 +54,7 @@ npx prisma generate
 npx prisma migrate dev
 ```
 
-For an existing PostgreSQL instance, create a database/user, update `DATABASE_URL`, and run the same Prisma commands.
+For an existing PostgreSQL instance, create a database/user, update both database URLs, and run the same Prisma commands. For Neon, the app uses the pooled `DATABASE_URL`; Prisma migration commands use the direct `DATABASE_URL_UNPOOLED`.
 
 Useful Prisma commands:
 
@@ -237,9 +238,9 @@ These are free tiers with limits that providers may change. The Render free web 
 ### Deploy
 
 1. Sign up for [Neon](https://console.neon.tech/app/projects) and create a free PostgreSQL project. Pick AWS Ohio (`aws-us-east-2`) to keep it near the Render service.
-2. From the Neon dashboard, copy the **direct/unpooled** connection string for the default database/user. Keep the `sslmode=require` parameter; do not paste it into source files or commit it.
+2. From the Neon dashboard, copy both connection strings for the default database/user. Set `DATABASE_URL` to the **pooled** URL (hostname includes `-pooler`) for the app. Set `DATABASE_URL_UNPOOLED` to the direct URL for Prisma migrations. Keep `sslmode=require` in both; do not paste them into source files or commit them.
 3. Sign in to [Render](https://dashboard.render.com), select **New → Blueprint**, and connect the `HimanshuNigam-12345/REVTOP` GitHub repository on the `main` branch.
-4. Render reads `render.yaml`. When prompted, provide the `DATABASE_URL` secret from Neon. Keep the generated `JWT_SECRET` value private.
+4. Render reads `render.yaml`. When prompted, provide both Neon connection strings for `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Keep the generated `JWT_SECRET` value private.
 5. Start the deployment. The build installs dependencies, generates Prisma Client, and builds the Vite app. On service start, `prisma migrate deploy` applies the checked-in migrations before Express starts.
 6. Open the Render service URL and visit `/api/health`. A healthy deployment reports `"status":"ok"` and `"database":"connected"`.
 
@@ -257,6 +258,6 @@ The default Blueprint uses the local generator, so deployed generation works wit
 ### Troubleshooting deployment
 
 - **Build fails at Prisma:** Check that the Render build log completed `npx prisma generate`; the Blueprint explicitly installs dev dependencies because Prisma CLI is a development dependency.
-- **Migrations or health check fail:** Verify the Render `DATABASE_URL` is the Neon direct/unpooled connection string, includes `sslmode=require`, and points at the database you intend to use.
+- **Migrations or health check fail:** Verify `DATABASE_URL` is the Neon pooled URL and `DATABASE_URL_UNPOOLED` is the direct URL; both should include `sslmode=require` and point at the intended database.
 - **Requests take a long time initially:** This is expected after a free Render service spins down or Neon suspends idle compute.
 - **Frontend loads but API is unavailable:** Check Render logs and the `/api/health` response before changing CORS settings; the deployed frontend and API are served from the same origin.

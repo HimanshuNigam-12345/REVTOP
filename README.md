@@ -121,6 +121,7 @@ revtop_demo/
 ├── prisma/
 │   ├── schema.prisma
 │   └── migrations/
+├── neon.ts                 # Neon branch and service configuration
 ├── tests/                  # Server, integration, and Playwright suites
 ├── docs/
 │   ├── GUIDE.md
@@ -143,7 +144,7 @@ revtop_demo/
 cp .env.example .env
 ```
 
-Set `DATABASE_URL`, `JWT_SECRET`, and optional `AI_*` values. The `.env.example` file documents supported provider settings.
+Set `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, and optional `AI_*` values. For local PostgreSQL, both database URLs can be the same. With Neon, use the pooled URL for `DATABASE_URL` and direct/unpooled URL for `DATABASE_URL_UNPOOLED`.
 
 ### 2. Start PostgreSQL
 
@@ -189,9 +190,9 @@ Express serves the built React app and `/api/*` routes on `http://localhost:5000
 The app can run as one Render web service, with Neon providing hosted PostgreSQL:
 
 1. Create a free PostgreSQL project at [Neon](https://console.neon.tech/app/projects), preferably in AWS Ohio (`aws-us-east-2`).
-2. Copy the Neon **direct/unpooled** connection string and keep `sslmode=require` in its query parameters.
+2. Copy both Neon connection strings and keep `sslmode=require`: use the **pooled** (`-pooler`) URL for `DATABASE_URL`, and the **direct/unpooled** URL for `DATABASE_URL_UNPOOLED`.
 3. In [Render](https://dashboard.render.com), choose **New → Blueprint** and connect this repository's `main` branch.
-4. When prompted, set `DATABASE_URL` to the Neon connection string. Render generates `JWT_SECRET`; the free deploy uses the built-in local question generator unless an AI provider and API key are configured.
+4. When prompted, set both `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to their corresponding Neon connection strings. Render generates `JWT_SECRET`; the free deploy uses the built-in local question generator unless an AI provider and API key are configured.
 5. Deploy and open the Render service's URL. Check `https://<your-service>.onrender.com/api/health`.
 
 The Blueprint builds the Vite client, applies Prisma migrations on service start, and serves both the app and API from Express. See the [deployment guide](docs/GUIDE.md#11-free-hosted-deployment) for limits and troubleshooting.

@@ -13,3 +13,4 @@ unslop/
 skills-lock.json
 __pycache__/
 *.pyc
+.neon

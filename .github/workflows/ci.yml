@@ -26,6 +26,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://revtop:revtop@localhost:5432/revdb?schema=public
+      DATABASE_URL_UNPOOLED: postgresql://revtop:revtop@localhost:5432/revdb?schema=public
       JWT_SECRET: ci-test-secret
       AI_API_KEY: local
       NODE_ENV: test
