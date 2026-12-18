@@ -58,7 +58,11 @@ export default function SummaryCard({
         <div className="btn-row">
           <h2 style={{ margin: 0 }}>{t("tabSummary")}</h2>
           <span className="pill">{summaryLength}</span>
-          {summary.concept && <span className="pill red">{summary.concept}</span>}
+          {summary.concept && (
+            <span className="pill red summary-concept" title={summary.concept}>
+              {summary.concept}
+            </span>
+          )}
         </div>
         <div className="btn-row">
           {canChangeLength && onChangeLength && (

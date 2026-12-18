@@ -626,6 +626,13 @@ textarea {
   color: var(--polarity-b);
 }
 
+.summary-concept {
+  max-width: min(100%, 24rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .mcq-options {
   display: grid;
   gap: 0.45rem;

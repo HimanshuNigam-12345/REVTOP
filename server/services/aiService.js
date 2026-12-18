@@ -26,10 +26,22 @@ export const AI_PROVIDERS = [
   "local"
 ];
 
+const MAX_CONCEPT_LABEL_LENGTH = 40;
 const conceptSchema = z
   .string()
   .trim()
-  .transform((concept) => concept.slice(0, 120).trim())
+  .transform((concept) => {
+    const label = concept.split(/\s+/).slice(0, 4).join(" ");
+    const characters = Array.from(label);
+    if (characters.length <= MAX_CONCEPT_LABEL_LENGTH) return label;
+
+    const truncated = characters
+      .slice(0, MAX_CONCEPT_LABEL_LENGTH - 1)
+      .join("");
+    const wordBoundary = truncated.lastIndexOf(" ");
+    const shortened = wordBoundary > 0 ? truncated.slice(0, wordBoundary) : truncated;
+    return `${shortened.trimEnd()}…`;
+  })
   .optional();
 
 const OPENAI_COMPATIBLE_PROVIDERS = {
@@ -483,11 +495,11 @@ function buildPrompt({
 ${languageRule}
 Analyze the study material below and return ONLY valid JSON (no markdown fences) matching this exact structure:
 {
-  "summary": ${includeSummary ? `{ "concept": "main topic/concept name (2-4 words)", "overview": "string", "keyPoints": ["string", "..."] } // Summary length: ${summaryLength} (${getSummaryLengthInstruction(summaryLength)})` : "null"},
+  "summary": ${includeSummary ? `{ "concept": "main topic label (2-4 words, 40 characters maximum; never a sentence)", "overview": "string", "keyPoints": ["string", "..."] } // Summary length: ${summaryLength} (${getSummaryLengthInstruction(summaryLength)})` : "null"},
   "questions": [
     // Generate ${numQuestions} questions distributed across types: ${questionTypes.join(", ")}
     // Difficulty: ${difficulty}
-    // Include "concept": "short topic/concept tag (1-4 words, no more than 120 characters)" on every question; never use a full question or sentence.
+    // Include "concept": "short topic/concept tag (1-4 words, no more than 40 characters)" on every question; never use a full question or sentence.
     // Supported shapes:
     // MCQ: { "type": "mcq", "difficulty": "${difficulty}", "concept": "...", "questionText": "...", "options": ["A","B","C","D"], "correctIndex": 0, "explanation": "..." }
     // Fill in blank (MUST include 4 plausible word/phrase choices containing the exact answer): { "type": "fill_in_the_blank", "difficulty": "${difficulty}", "concept": "...", "questionText": "... _____ ...", "answer": "exact word/phrase", "options": ["exact word/phrase","distractor1","distractor2","distractor3"], "explanation": "..." }
