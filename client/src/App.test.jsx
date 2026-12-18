@@ -13,10 +13,35 @@ function jsonResponse(body, status = 200) {
 describe("REVTOP React Workflows", () => {
   beforeEach(() => {
     localStorage.clear();
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 0
+    });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("shows a back-to-top button after scrolling and returns to the page top when clicked", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => jsonResponse({ success: true })));
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+
+    render(<App />);
+
+    expect(
+      screen.queryByRole("button", { name: "Scroll to top" })
+    ).not.toBeInTheDocument();
+
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 500 });
+    fireEvent.scroll(window);
+
+    const scrollButton = await screen.findByRole("button", {
+      name: "Scroll to top"
+    });
+    fireEvent.click(scrollButton);
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   });
 
   it("renders REVTOP branding, switches input modes, generates MCQs + summary, and scores quiz", async () => {
