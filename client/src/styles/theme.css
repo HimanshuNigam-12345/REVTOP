@@ -799,6 +799,23 @@ textarea {
     padding: 1.1rem;
   }
 
+  .nav-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin: 0.65rem 0 1rem;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
   .grid-2,
   .grid-3,
   .matching-row {
