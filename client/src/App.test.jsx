@@ -552,7 +552,7 @@ describe("REVTOP React Workflows", () => {
     });
   });
 
-  it("translates UI labels, updates document lang, and forwards preferred language to AI endpoints", async () => {
+  it("keeps website language and generated response language independent", async () => {
     let generatePayload = null;
     const fetchMock = vi.fn((url, options = {}) => {
       if (url === "/api/health") {
@@ -567,8 +567,8 @@ describe("REVTOP React Workflows", () => {
           language: generatePayload.language,
           summary: {
             concept: "Biología",
-            overview: "Resumen en español.",
-            keyPoints: ["Punto 1"]
+            overview: "सारांश हिंदी में।",
+            keyPoints: ["मुख्य बिंदु"]
           },
           questions: [
             {
@@ -592,9 +592,9 @@ describe("REVTOP React Workflows", () => {
       expect(screen.getByText("API: ok")).toBeInTheDocument();
     });
 
-    // Switch Preferred Language to Spanish in Preferences & Stats
+    // Switch only the website language to Spanish in Preferences & Stats
     fireEvent.click(screen.getByRole("button", { name: /Preferences & Stats/i }));
-    fireEvent.change(screen.getByLabelText(/Preferred Language/i), {
+    fireEvent.change(screen.getByLabelText(/Website Language/i), {
       target: { value: "es" }
     });
 
@@ -604,6 +604,12 @@ describe("REVTOP React Workflows", () => {
         screen.getByRole("button", { name: /Estudio Generador/i })
       ).toBeInTheDocument();
     });
+
+    // Set generated responses to Hindi without changing the Spanish interface
+    fireEvent.change(screen.getByLabelText(/Idioma de respuesta de IA/i), {
+      target: { value: "hi" }
+    });
+    expect(document.documentElement.lang).toBe("es");
 
     // Navigate back to Studio (now translated) and submit generation
     fireEvent.click(screen.getByRole("button", { name: /Estudio Generador/i }));
@@ -616,8 +622,8 @@ describe("REVTOP React Workflows", () => {
 
     await waitFor(() => {
       expect(generatePayload).not.toBeNull();
-      expect(generatePayload.language).toBe("es");
-      expect(screen.getByText("Resumen en español.")).toBeInTheDocument();
+      expect(generatePayload.language).toBe("hi");
+      expect(screen.getByText("सारांश हिंदी में।")).toBeInTheDocument();
     });
   });
 });

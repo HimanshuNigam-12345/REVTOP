@@ -108,7 +108,7 @@ Create and reuse custom prompt templates under **Templates**. Built-in defaults 
 
 ### Preferences
 
-Use **Preferences & Stats** to preview themes, change language, toggle the animated background, and review usage analytics.
+Use **Preferences & Stats** to preview themes, change the website language independently from the language used for generated summaries and questions, toggle the animated background, and review usage analytics. For existing accounts, response language starts with the current website language and can then be changed separately.
 
 ## 7. Supported AI Providers
 
@@ -149,6 +149,7 @@ erDiagram
         int userId PK
         string theme
         string language
+        string responseLanguage
         int ferrisDivisions
     }
     GENERATED_QUESTION {

@@ -215,7 +215,7 @@ npm run test:client  # React tests only
 | `POST /api/auth/register` | Public | Create account |
 | `POST /api/auth/login` | Public | Issue JWT |
 | `GET /api/auth/me` | JWT | Return current profile |
-| `GET/PUT /api/preferences` | JWT | Read/update theme and language |
+| `GET/PUT /api/preferences` | JWT | Read/update theme, website language, and AI response language |
 | `POST /api/generate` | Optional JWT | Generate summaries and questions |
 | `GET/POST /api/questions` | JWT | List/save user-owned content |
 | `DELETE /api/questions/:id` | JWT | Delete owned content |

@@ -58,11 +58,12 @@ model QuestionTemplate {
 }
 
 model UserPreference {
-  userId          Int      @id @map("user_id")
-  theme           String   @default("classic") @db.VarChar(30)
-  language        String   @default("en") @db.VarChar(20)
-  ferrisDivisions Int      @default(2) @map("ferris_divisions")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  userId           Int      @id @map("user_id")
+  theme            String   @default("classic") @db.VarChar(30)
+  language         String   @default("en") @db.VarChar(20)
+  responseLanguage String   @default("en") @map("response_language") @db.VarChar(20)
+  ferrisDivisions  Int      @default(2) @map("ferris_divisions")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
   user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -57,7 +57,8 @@ router.post("/register", validateBody(registerSchema), async (req, res, next) =>
         preference: {
           create: {
             theme: "classic",
-            language: "en"
+            language: "en",
+            responseLanguage: "en"
           }
         }
       }
@@ -141,7 +142,9 @@ router.get("/me", requireAuth, async (req, res, next) => {
     return res.status(200).json({
       success: true,
       user: sanitizeUser(user),
-      preferences: user.preference ?? { theme: "classic", language: "en" }
+      preferences:
+        user.preference ??
+        { theme: "classic", language: "en", responseLanguage: "en" }
     });
   } catch (error) {
     return next(error);

@@ -120,6 +120,7 @@ test("GET and PUT /api/preferences enforce auth, validate input, persist in Post
   assert.equal(getDefault.status, 200);
   assert.equal(getDefault.body.preferences.theme, "classic");
   assert.equal(getDefault.body.preferences.language, "en");
+  assert.equal(getDefault.body.preferences.responseLanguage, "en");
 
   const invalidPut = await request(app)
     .put("/api/preferences")
@@ -130,10 +131,16 @@ test("GET and PUT /api/preferences enforce auth, validate input, persist in Post
   const putRes = await request(app)
     .put("/api/preferences")
     .set("Authorization", `Bearer ${authToken}`)
-    .send({ theme: "emerald_coral", language: "es", ferrisDivisions: 6 });
+    .send({
+      theme: "emerald_coral",
+      language: "es",
+      responseLanguage: "hi",
+      ferrisDivisions: 6
+    });
   assert.equal(putRes.status, 200);
   assert.equal(putRes.body.preferences.theme, "emerald_coral");
   assert.equal(putRes.body.preferences.language, "es");
+  assert.equal(putRes.body.preferences.responseLanguage, "hi");
   assert.equal(putRes.body.preferences.ferrisDivisions, 6);
 
   const getUpdated = await request(app)
@@ -142,6 +149,7 @@ test("GET and PUT /api/preferences enforce auth, validate input, persist in Post
   assert.equal(getUpdated.status, 200);
   assert.equal(getUpdated.body.preferences.theme, "emerald_coral");
   assert.equal(getUpdated.body.preferences.language, "es");
+  assert.equal(getUpdated.body.preferences.responseLanguage, "hi");
   assert.equal(getUpdated.body.preferences.ferrisDivisions, 6);
 
   const prefAnalytic = await prisma.usageAnalytic.findFirst({

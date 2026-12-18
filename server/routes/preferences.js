@@ -28,6 +28,12 @@ const preferencesSchema = z.object({
     .trim()
     .min(2, "Language code must be at least 2 characters.")
     .max(20, "Language code must be at most 20 characters."),
+  responseLanguage: z
+    .string()
+    .trim()
+    .min(2, "Response language code must be at least 2 characters.")
+    .max(20, "Response language code must be at most 20 characters.")
+    .optional(),
   ferrisDivisions: z.coerce.number().int().min(2).max(8).optional()
 });
 
@@ -42,6 +48,7 @@ router.get("/", async (req, res, next) => {
         userId: req.user.id,
         theme: "classic",
         language: "en",
+        responseLanguage: "en",
         ferrisDivisions: 2
       }
     });
@@ -57,19 +64,22 @@ router.get("/", async (req, res, next) => {
 
 router.put("/", validateBody(preferencesSchema), async (req, res, next) => {
   try {
-    const { theme, language, ferrisDivisions } = req.validatedBody;
+    const { theme, language, responseLanguage, ferrisDivisions } =
+      req.validatedBody;
 
     const preferences = await prisma.userPreference.upsert({
       where: { userId: req.user.id },
       update: {
         theme,
         language,
+        ...(responseLanguage !== undefined ? { responseLanguage } : {}),
         ...(ferrisDivisions !== undefined ? { ferrisDivisions } : {})
       },
       create: {
         userId: req.user.id,
         theme,
         language,
+        responseLanguage: responseLanguage ?? language,
         ferrisDivisions: ferrisDivisions ?? 2
       }
     });
@@ -80,6 +90,7 @@ router.put("/", validateBody(preferencesSchema), async (req, res, next) => {
       metadata: {
         theme,
         language,
+        responseLanguage: preferences.responseLanguage,
         ferrisDivisions: preferences.ferrisDivisions
       }
     });

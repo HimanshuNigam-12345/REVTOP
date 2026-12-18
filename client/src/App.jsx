@@ -20,13 +20,19 @@ function loadInitialVisualPrefs() {
       return {
         theme: parsed.theme || "classic",
         language: parsed.language || "en",
+        responseLanguage: parsed.responseLanguage || parsed.language || "en",
         ferrisDivisions: Math.min(Math.max(Number(parsed.ferrisDivisions) || 2, 2), 8)
       };
     }
   } catch {
     // ignore storage failures
   }
-  return { theme: "classic", language: "en", ferrisDivisions: 2 };
+  return {
+    theme: "classic",
+    language: "en",
+    responseLanguage: "en",
+    ferrisDivisions: 2
+  };
 }
 
 export default function App() {
@@ -212,7 +218,12 @@ export default function App() {
   function handleLogout() {
     setStoredToken("");
     setUser(null);
-    setPreferences({ theme: "classic", language: "en", ferrisDivisions: 2 });
+    setPreferences({
+      theme: "classic",
+      language: "en",
+      responseLanguage: "en",
+      ferrisDivisions: 2
+    });
     setActiveTab("studio");
     showNotice("success", "You have logged out.");
   }
@@ -229,7 +240,7 @@ export default function App() {
     try {
       const result = await api.generate({
         ...payload,
-        language: preferences.language || "en"
+        language: preferences.responseLanguage || preferences.language || "en"
       });
       const summaryConcept = result.summary?.concept;
       const stableConcept =
@@ -266,7 +277,7 @@ export default function App() {
       const res = await api.regenerateSummary({
         content: sourceText,
         summaryLength: nextLength,
-        language: preferences.language || "en",
+        language: preferences.responseLanguage || preferences.language || "en",
         apiKey: lastAiConfig.apiKey,
         provider: lastAiConfig.provider,
         model: lastAiConfig.model,
@@ -297,7 +308,7 @@ export default function App() {
     try {
       const res = await api.evaluateAnswers({
         items: openItems,
-        language: preferences.language || "en",
+        language: preferences.responseLanguage || preferences.language || "en",
         apiKey: lastAiConfig.apiKey,
         provider: lastAiConfig.provider,
         model: lastAiConfig.model,

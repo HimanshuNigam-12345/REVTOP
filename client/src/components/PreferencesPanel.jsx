@@ -15,6 +15,9 @@ export default function PreferencesPanel({
 }) {
   const [theme, setTheme] = useState(preferences?.theme || "classic");
   const [language, setLanguage] = useState(preferences?.language || "en");
+  const [responseLanguage, setResponseLanguage] = useState(
+    preferences?.responseLanguage || preferences?.language || "en"
+  );
   const [ferrisDivisions, setFerrisDivisions] = useState(
     preferences?.ferrisDivisions ?? 2
   );
@@ -25,33 +28,71 @@ export default function PreferencesPanel({
   useEffect(() => {
     setTheme(preferences?.theme || "classic");
     setLanguage(preferences?.language || "en");
+    setResponseLanguage(
+      preferences?.responseLanguage || preferences?.language || "en"
+    );
     setFerrisDivisions(preferences?.ferrisDivisions ?? 2);
   }, [preferences]);
 
   function handleSelectTheme(nextTheme) {
     setTheme(nextTheme);
-    onLivePreviewPreferences?.({ theme: nextTheme, language, ferrisDivisions });
+    onLivePreviewPreferences?.({
+      theme: nextTheme,
+      language,
+      responseLanguage,
+      ferrisDivisions
+    });
   }
 
   function handleSelectDivisions(nextDivisions) {
     setFerrisDivisions(nextDivisions);
-    onLivePreviewPreferences?.({ theme, language, ferrisDivisions: nextDivisions });
+    onLivePreviewPreferences?.({
+      theme,
+      language,
+      responseLanguage,
+      ferrisDivisions: nextDivisions
+    });
   }
 
   function handleSelectLanguage(nextLanguage) {
     setLanguage(nextLanguage);
-    onLivePreviewPreferences?.({ theme, language: nextLanguage, ferrisDivisions });
+    onLivePreviewPreferences?.({
+      theme,
+      language: nextLanguage,
+      responseLanguage,
+      ferrisDivisions
+    });
+  }
+
+  function handleSelectResponseLanguage(nextLanguage) {
+    setResponseLanguage(nextLanguage);
+    onLivePreviewPreferences?.({
+      theme,
+      language,
+      responseLanguage: nextLanguage,
+      ferrisDivisions
+    });
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
     if (!user) {
-      onLivePreviewPreferences?.({ theme, language, ferrisDivisions });
+      onLivePreviewPreferences?.({
+        theme,
+        language,
+        responseLanguage,
+        ferrisDivisions
+      });
       return;
     }
     setSaving(true);
     try {
-      await onSavePreferences({ theme, language, ferrisDivisions });
+      await onSavePreferences({
+        theme,
+        language,
+        responseLanguage,
+        ferrisDivisions
+      });
     } finally {
       setSaving(false);
     }
@@ -148,7 +189,7 @@ export default function PreferencesPanel({
 
           <div className="grid-2">
             <div className="form-field">
-              <label htmlFor="pref-language">{tr("preferredLanguage")}</label>
+              <label htmlFor="pref-language">{tr("websiteLanguage")}</label>
               <select
                 id="pref-language"
                 value={language}
@@ -160,6 +201,22 @@ export default function PreferencesPanel({
                 <option value="hi">हिन्दी / Hindi (hi)</option>
               </select>
             </div>
+            <div className="form-field">
+              <label htmlFor="pref-response-language">
+                {tr("responseLanguage")}
+              </label>
+              <select
+                id="pref-response-language"
+                value={responseLanguage}
+                onChange={(e) => handleSelectResponseLanguage(e.target.value)}
+              >
+                <option value="en">English (en)</option>
+                <option value="es">Español / Spanish (es)</option>
+                <option value="fr">Français / French (fr)</option>
+                <option value="hi">हिन्दी / Hindi (hi)</option>
+              </select>
+              <small>{tr("responseLanguageHelp")}</small>
+            </div>
           </div>
 
           {user ? (
@@ -169,7 +226,7 @@ export default function PreferencesPanel({
           ) : (
             <div className="btn-row">
               <span style={{ fontSize: "0.88rem", color: "var(--text-secondary)" }}>
-                Theme, wheel, &amp; language apply live (UI + AI outputs). Sign in to sync to your account.
+                {tr("preferencesLiveHint")}
               </span>
               <button type="button" className="btn-primary" onClick={onRequestAuth}>
                 {tr("signInRegister")}
