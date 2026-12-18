@@ -173,7 +173,7 @@ test("parseAndValidateAiJson validates JSON structure and strips markdown fences
   );
 });
 
-test("parseAndValidateAiJson keeps concept labels short and limited to four words", () => {
+test("parseAndValidateAiJson safely truncates overlong concept labels", () => {
   const longConcept =
     "Comprehensive overview of the C programming language, covering its history and features";
   const validated = parseAndValidateAiJson(
@@ -202,7 +202,7 @@ test("parseAndValidateAiJson keeps concept labels short and limited to four word
     validated.questions[0].concept
   ]) {
     assert.ok(Array.from(concept).length <= 40);
-    assert.ok(concept.split(/\s+/).length <= 4);
+    assert.ok(concept.endsWith("…"));
   }
 });
 

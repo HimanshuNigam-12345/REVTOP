@@ -31,7 +31,7 @@ const conceptSchema = z
   .string()
   .trim()
   .transform((concept) => {
-    const label = concept.split(/\s+/).slice(0, 4).join(" ");
+    const label = concept.replace(/\s+/g, " ");
     const characters = Array.from(label);
     if (characters.length <= MAX_CONCEPT_LABEL_LENGTH) return label;
 
@@ -495,7 +495,7 @@ function buildPrompt({
 ${languageRule}
 Analyze the study material below and return ONLY valid JSON (no markdown fences) matching this exact structure:
 {
-  "summary": ${includeSummary ? `{ "concept": "main topic label (2-4 words, 40 characters maximum; never a sentence)", "overview": "string", "keyPoints": ["string", "..."] } // Summary length: ${summaryLength} (${getSummaryLengthInstruction(summaryLength)})` : "null"},
+  "summary": ${includeSummary ? `{ "concept": "same concise topic label for every summary length (2-4 words, 40 characters maximum; never a sentence)", "overview": "string", "keyPoints": ["string", "..."] } // Summary length: ${summaryLength} (${getSummaryLengthInstruction(summaryLength)})` : "null"},
   "questions": [
     // Generate ${numQuestions} questions distributed across types: ${questionTypes.join(", ")}
     // Difficulty: ${difficulty}
@@ -828,9 +828,10 @@ export async function generateSummaryOnly(
   const targetLanguage = resolveLanguageName(language);
   const prompt = `You are REVTOP, an AI-powered learning assistant.
 Write all summary text values (concept, overview, keyPoints) in ${targetLanguage}.
+Keep the concept label as a short topic name, not a description of the summary.
 Summarize the study material below at "${summaryLength}" length (${getSummaryLengthInstruction(summaryLength)}).
 Return ONLY valid JSON matching:
-{ "concept": "string", "overview": "string", "keyPoints": ["string", "..."] }
+{ "concept": "same 2-4 word topic label at every summary length, 40 characters maximum", "overview": "string", "keyPoints": ["string", "..."] }
 
 Study Material:
 """

@@ -333,6 +333,7 @@ describe("REVTOP React Workflows", () => {
           summaryLength: body.summaryLength,
           provider: "local",
           summary: {
+            concept: "A detailed overview of web protocols…",
             overview: `Summary (${body.summaryLength}) overview of web protocols.`,
             keyPoints:
               body.summaryLength === "detailed"
@@ -353,7 +354,7 @@ describe("REVTOP React Workflows", () => {
           success: true,
           source: {
             inputType: "text",
-            title: "All Question Types",
+            title: "HTTP Protocols",
             charCount: 200,
             extractedText:
               "HTTP runs over TCP, DNS resolves domain names, and ACID ensures database reliability."
@@ -361,6 +362,7 @@ describe("REVTOP React Workflows", () => {
           provider: "local",
           summaryLength: "medium",
           summary: {
+            concept: "Comprehensive overview of the C…",
             overview: "Balanced summary of HTTP, DNS, and ACID.",
             keyPoints: ["HTTP uses TCP", "DNS maps domains"]
           },
@@ -430,6 +432,7 @@ describe("REVTOP React Workflows", () => {
         screen.getByRole("heading", { name: /Topic Summary/i })
       ).toBeInTheDocument();
     });
+    expect(screen.getByText("HTTP Protocols")).toBeInTheDocument();
 
     // Change summary length dynamically on Topic Summary page
     fireEvent.click(screen.getByRole("button", { name: "Detailed" }));
@@ -438,6 +441,7 @@ describe("REVTOP React Workflows", () => {
         screen.getByText(/Summary \(detailed\) overview of web protocols\./i)
       ).toBeInTheDocument();
     });
+    expect(screen.getByText("HTTP Protocols")).toBeInTheDocument();
 
     // Navigate to dedicated Practice Quiz page
     fireEvent.click(screen.getByRole("button", { name: /Start Practice Quiz/i }));

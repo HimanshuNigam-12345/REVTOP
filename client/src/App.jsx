@@ -231,8 +231,20 @@ export default function App() {
         ...payload,
         language: preferences.language || "en"
       });
-      setGeneratedResult(result);
-      setActiveTab(result.summary ? "summary" : "quiz");
+      const summaryConcept = result.summary?.concept;
+      const stableConcept =
+        summaryConcept?.endsWith("…") && result.source?.title
+          ? result.source.title
+          : summaryConcept;
+      const normalizedResult =
+        result.summary && stableConcept !== summaryConcept
+          ? {
+              ...result,
+              summary: { ...result.summary, concept: stableConcept }
+            }
+          : result;
+      setGeneratedResult(normalizedResult);
+      setActiveTab(normalizedResult.summary ? "summary" : "quiz");
       if (user) {
         api
           .getAnalytics()
@@ -264,7 +276,12 @@ export default function App() {
         prev
           ? {
               ...prev,
-              summary: res.summary,
+              summary: res.summary
+                ? {
+                    ...res.summary,
+                    concept: prev.summary?.concept ?? res.summary.concept
+                  }
+                : res.summary,
               summaryLength: res.summaryLength || nextLength
             }
           : prev
