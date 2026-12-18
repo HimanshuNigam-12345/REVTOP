@@ -1,8 +1,10 @@
 # REVTOP — AI-Powered Learning Assistant
 
-![REVTOP desktop interface](docs/assets/studio-desktop.png)
+![REVTOP public landing page with a summary and quiz preview](docs/assets/landing-page.png)
 
 > REVTOP (*Revision of Topics*) turns lecture notes, articles, and PDF/TXT documents into summaries and interactive practice questions. Built for students, evaluated with automated tests, and designed to demonstrate a complete full-stack product.
+
+[Open the live app](https://revtop.onrender.com/) · [Go to the study workspace](https://revtop.onrender.com/app)
 
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -15,7 +17,9 @@
 - **AI integration:** Provider auto-detection and configurable Gemini, OpenAI, Anthropic, Groq, OpenRouter, DeepSeek, Mistral, xAI, and OpenAI-compatible models.
 - **Resilient content pipeline:** Accepts pasted text, guarded web URLs, `.txt`, and `.pdf` files.
 - **Complete learning workflow:** Generate summaries and six question formats, take interactive quizzes, save work, filter the library, reuse templates, and personalize themes/language.
-- **Standalone landing page:** A localized, responsive product introduction lives at `/`, with the study workspace available at `/app`.
+- **Public product experience:** A responsive, four-language landing page at `/` introduces REVTOP and previews generated summaries and quizzes; `/app` opens the study workspace.
+- **Session-aware sign-in:** Sign in from the landing page, see the authenticated username and logout action, and retain the session when returning from the workspace.
+- **Consistent navigation:** The workspace wordmark links back to the landing page; both pages provide a back-to-top control for long views.
 - **Security-conscious API:** JWT authentication, bcrypt password hashing, Zod validation, Helmet headers, CORS controls, rate limiting, and server-side SSRF protections.
 - **Quality coverage:** Server integration tests, React component tests, and Playwright browser/E2E coverage.
 
@@ -27,7 +31,7 @@
 
 The recorded walkthrough demonstrates the live desktop UI, content studio, generated-content flow, and quiz navigation.
 
-### Desktop interface
+### Study workspace desktop interface
 
 ![REVTOP Generate Studio](docs/assets/studio-desktop.png)
 
@@ -51,14 +55,22 @@ The recorded walkthrough demonstrates the live desktop UI, content studio, gener
 - **Interactive quizzes:** Answer selection, explanations, grading, and open-answer evaluation.
 - **Saved workspace:** Search, filter, review, and delete saved questions and summaries.
 - **Prompt templates:** Built-in defaults and authenticated custom templates.
-- **Personalization:** Classic, light, and dark themes; language preferences; animated Ferris-wheel display controls.
+- **Personalization:** Classic, light, and dark themes; independent website and AI response languages; a theme-aware animated Ferris-wheel background.
+- **Long-page navigation:** Responsive layouts and an accessible floating back-to-top button on both the landing page and workspace.
 - **Usage analytics:** Generation and saved-item totals for authenticated users.
+
+## Application Routes
+
+| Route | Page | What users can do |
+| --- | --- | --- |
+| `/` | Public landing page | Explore REVTOP, change the website language, sign in, and open the study workspace. |
+| `/app` | Study workspace | Generate summaries and quizzes, review saved content, and manage preferences. |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    U[Student] --> C[React 19 / Vite SPA]
+    U[Student] --> C[React 19 / Vite SPA<br/>/ landing · /app workspace]
     C -->|REST + JWT| A[Express API]
     A --> V[Zod validation]
     A --> X[Content extractor]
