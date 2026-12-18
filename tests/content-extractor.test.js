@@ -173,6 +173,33 @@ test("parseAndValidateAiJson validates JSON structure and strips markdown fences
   );
 });
 
+test("parseAndValidateAiJson truncates overlong concept labels to the database limit", () => {
+  const longConcept = "C".repeat(150);
+  const validated = parseAndValidateAiJson(
+    JSON.stringify({
+      summary: {
+        concept: longConcept,
+        overview: "A concise overview of the topic.",
+        keyPoints: ["A key point."]
+      },
+      questions: [
+        {
+          type: "mcq",
+          difficulty: "medium",
+          concept: longConcept,
+          questionText: "Which concept is being described?",
+          options: ["One", "Two", "Three", "Four"],
+          correctIndex: 0,
+          explanation: "The answer follows from the material."
+        }
+      ]
+    })
+  );
+
+  assert.equal(validated.summary.concept.length, 120);
+  assert.equal(validated.questions[0].concept.length, 120);
+});
+
 test("generateLearningContent produces all question types + summary in local mode", async () => {
   const result = await generateLearningContent({
     content:

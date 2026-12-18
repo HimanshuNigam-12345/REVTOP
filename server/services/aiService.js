@@ -26,6 +26,12 @@ export const AI_PROVIDERS = [
   "local"
 ];
 
+const conceptSchema = z
+  .string()
+  .trim()
+  .transform((concept) => concept.slice(0, 120).trim())
+  .optional();
+
 const OPENAI_COMPATIBLE_PROVIDERS = {
   openai: {
     label: "OpenAI",
@@ -131,7 +137,7 @@ export function normalizeChatCompletionsEndpoint(baseUrl) {
 const mcqSchema = z.object({
   type: z.literal("mcq"),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   questionText: z.string().min(5),
   options: z.array(z.string().min(1)).length(4),
   correctIndex: z.number().int().min(0).max(3),
@@ -141,7 +147,7 @@ const mcqSchema = z.object({
 const fillBlankSchema = z.object({
   type: z.literal("fill_in_the_blank"),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   questionText: z.string().min(5),
   answer: z.string().min(1),
   options: z.array(z.string().min(1)).min(2).max(6).optional(),
@@ -151,7 +157,7 @@ const fillBlankSchema = z.object({
 const trueFalseSchema = z.object({
   type: z.literal("true_false"),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   questionText: z.string().min(5),
   answer: z.boolean(),
   explanation: z.string().min(1).default("Check the source statement.")
@@ -160,7 +166,7 @@ const trueFalseSchema = z.object({
 const matchingSchema = z.object({
   type: z.literal("matching"),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   questionText: z.string().min(5),
   pairs: z
     .array(
@@ -176,7 +182,7 @@ const matchingSchema = z.object({
 const openAnswerSchema = z.object({
   type: z.enum(["short_answer", "long_answer"]),
   difficulty: z.enum(["easy", "medium", "hard"]),
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   questionText: z.string().min(5),
   sampleAnswer: z.string().min(1),
   explanation: z.string().min(1).default("Key points from the passage.")
@@ -191,7 +197,7 @@ export const generatedQuestionSchema = z.discriminatedUnion("type", [
 ]);
 
 export const summarySchema = z.object({
-  concept: z.string().trim().max(120).optional(),
+  concept: conceptSchema,
   overview: z.string().min(10),
   keyPoints: z.array(z.string().min(3)).min(1).max(10)
 });
@@ -481,7 +487,7 @@ Analyze the study material below and return ONLY valid JSON (no markdown fences)
   "questions": [
     // Generate ${numQuestions} questions distributed across types: ${questionTypes.join(", ")}
     // Difficulty: ${difficulty}
-    // Include "concept": "short topic/concept tag (1-4 words)" on every question.
+    // Include "concept": "short topic/concept tag (1-4 words, no more than 120 characters)" on every question; never use a full question or sentence.
     // Supported shapes:
     // MCQ: { "type": "mcq", "difficulty": "${difficulty}", "concept": "...", "questionText": "...", "options": ["A","B","C","D"], "correctIndex": 0, "explanation": "..." }
     // Fill in blank (MUST include 4 plausible word/phrase choices containing the exact answer): { "type": "fill_in_the_blank", "difficulty": "${difficulty}", "concept": "...", "questionText": "... _____ ...", "answer": "exact word/phrase", "options": ["exact word/phrase","distractor1","distractor2","distractor3"], "explanation": "..." }
