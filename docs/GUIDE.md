@@ -80,9 +80,11 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:5173` in development or `http://localhost:5000` for the production build.
+Open `http://localhost:5173/` in development or `http://localhost:5000/` for the production build to view the public landing page. The study workspace is available at `/app` on either host.
 
 ## 6. Using the Interface
+
+The standalone landing page at `/` introduces REVTOP. Select **Start studying** to open the study workspace at `/app`. The workspace opens directly in **Generate Studio**.
 
 ### Generate study content
 

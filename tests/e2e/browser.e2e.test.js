@@ -46,7 +46,7 @@ async function launchBrowser() {
 
 test(
   "E2E Browser: REVTOP React UI connects cleanly to Express + PostgreSQL across all workflows",
-  { timeout: 60000 },
+  { timeout: 90000 },
   async (t) => {
     const app = createApp();
     const apiPort = await getFreePort();
@@ -122,6 +122,35 @@ test(
 
     // 1. Load app and verify REVTOP wordmark (without redundant logo image) and live health
     await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: /Turn study material into focused revision/i }).waitFor();
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("dialog", { name: "Login to REVTOP" }).waitFor();
+    await page.getByRole("button", { name: "Close" }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.getByRole("button", { name: "Scroll to top" }).waitFor();
+    await page.getByRole("button", { name: "Scroll to top" }).click();
+    await page.waitForFunction(() => window.scrollY === 0);
+    const landingHasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    assert.equal(
+      landingHasOverflow,
+      false,
+      "Landing page should not overflow horizontally on mobile"
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page
+      .locator(".landing-hero")
+      .getByRole("link", { name: /Start studying/i })
+      .click();
+    await page.getByText("API: ok").waitFor();
+    await page.getByRole("link", { name: "REVTOP home" }).click();
+    await page.getByRole("heading", { name: /Turn study material into focused revision/i }).waitFor();
+    await page
+      .locator(".landing-hero")
+      .getByRole("link", { name: /Start studying/i })
+      .click();
     await page.getByText("API: ok").waitFor();
 
     const headerBrandState = await page.evaluate(() => ({
@@ -150,6 +179,14 @@ test(
     createdUserId = dbUser.id;
 
     await page.reload({ waitUntil: "networkidle" });
+    await page.getByTestId("logged-in-user").waitFor();
+    await page.getByRole("link", { name: "REVTOP home" }).click();
+    await page.locator(".landing-user-pill").waitFor();
+    assert.equal(
+      await page.locator(".landing-user-pill").textContent(),
+      `@${username}`
+    );
+    await page.getByRole("link", { name: /Open REVTOP/i }).click();
     await page.getByTestId("logged-in-user").waitFor();
 
     // 3. Switch input modes and generate MCQs + Summary

@@ -26,10 +26,9 @@ export default function Navbar({
     <header>
       <div className="revtop-topbar">
         <div className="brand-lockup">
-          <div>
+          <a className="brand-home-link" href="/" aria-label="REVTOP home">
             <RevtopWordmark />
-            <p className="revtop-subtitle">{t("subtitle")}</p>
-          </div>
+          </a>
         </div>
 
         <div className="topbar-meta">

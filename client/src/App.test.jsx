@@ -77,6 +77,9 @@ describe("REVTOP React Workflows", () => {
     render(<App />);
 
     expect(screen.getByRole("heading", { name: "REVTOP" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "REVTOP home" })
+    ).toHaveAttribute("href", "/");
     expect(screen.getByText("RE")).toBeInTheDocument();
     expect(screen.getByText("TOP")).toBeInTheDocument();
     expect(screen.queryByAltText("REVTOP Logo")).not.toBeInTheDocument();
@@ -84,7 +87,6 @@ describe("REVTOP React Workflows", () => {
       "data-divisions",
       "2"
     );
-
     await waitFor(() => {
       expect(screen.getByText("API: ok")).toBeInTheDocument();
     });

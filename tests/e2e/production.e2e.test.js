@@ -84,6 +84,10 @@ test(
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
     await page.goto(baseUrl, { waitUntil: "networkidle" });
+    await page
+      .getByRole("heading", { name: /Turn study material into focused revision/i })
+      .waitFor();
+    await page.goto(`${baseUrl}/app`, { waitUntil: "networkidle" });
     await page.getByText("API: ok").waitFor();
 
     await page

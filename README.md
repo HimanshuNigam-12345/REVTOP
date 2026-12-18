@@ -15,6 +15,7 @@
 - **AI integration:** Provider auto-detection and configurable Gemini, OpenAI, Anthropic, Groq, OpenRouter, DeepSeek, Mistral, xAI, and OpenAI-compatible models.
 - **Resilient content pipeline:** Accepts pasted text, guarded web URLs, `.txt`, and `.pdf` files.
 - **Complete learning workflow:** Generate summaries and six question formats, take interactive quizzes, save work, filter the library, reuse templates, and personalize themes/language.
+- **Standalone landing page:** A localized, responsive product introduction lives at `/`, with the study workspace available at `/app`.
 - **Security-conscious API:** JWT authentication, bcrypt password hashing, Zod validation, Helmet headers, CORS controls, rate limiting, and server-side SSRF protections.
 - **Quality coverage:** Server integration tests, React component tests, and Playwright browser/E2E coverage.
 
@@ -173,6 +174,8 @@ npm run dev:client
 ```
 
 - Frontend: `http://localhost:5173`
+- Landing page: `http://localhost:5173/`
+- Study workspace: `http://localhost:5173/app`
 - API: `http://localhost:5000`
 - Health: `http://localhost:5000/api/health`
 
